@@ -6,6 +6,9 @@
 .claude/settings.local.json
 .claude/launch.json
 
+# Asl rasmlar (saytda faqat kesilgan nusxasi ishlatiladi)
+images/rasm2.jpg
+
 # Tizim fayllari
 Thumbs.db
 desktop.ini
