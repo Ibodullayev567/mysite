@@ -1,0 +1,17 @@
+# Maxfiy sozlamalar
+.env
+.env.*
+
+# Claude'ning shaxsiy sozlamalari
+.claude/settings.local.json
+
+# Tizim fayllari
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Muharrir fayllari
+.vscode/
+.idea/
+*.swp
+*.log
