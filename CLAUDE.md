@@ -2,8 +2,7 @@
 
 ## Loyiha nima
 - Bir sahifali shaxsiy sayt: Bobojon Ibodullayev — yordamchi buxgalter, 7+ yil tajriba.
-- Kim uchun: buxgalteriya yordami kerak bo'lgan mijozlar va ish beruvchilar.
-- Bo'limlar: Hero, Xizmatlar (6 ta), Loyihalarim (hozircha "Namuna" kartalar), Aloqa (telefon, Telegram).
+  Kim uchun: buxgalteriya yordami kerak bo'lgan mijozlar va ish beruvchilar.
 
 ## Uslub
 - Til: o'zbekcha (lotin). Ohang: sodda, samimiy, "siz"ga murojaat, qisqa jumlalar.
@@ -14,8 +13,8 @@
 
 ## Texnik chegaralar
 - Bitta sahifa: `index.html` + `style.css` + `script.js` + `images/`. Yangi fayl faqat ruxsat bilan.
-- Toza HTML/CSS/JS. Freymvork, npm, build vositasi va murakkab kutubxonalar yo'q.
-- Tashqi shrift/CDN qo'shma; tizim shriftlari ishlatiladi.
+- Toza HTML/CSS/JS: freymvork, npm, build vositasi, murakkab kutubxona,
+  tashqi shrift/CDN yo'q; tizim shriftlari ishlatiladi.
 - Kontakt ma'lumotlari faqat saytdagilar; parol, kalit yoki token hech qachon yozilmaydi.
 
 ## Ish qoidalari
