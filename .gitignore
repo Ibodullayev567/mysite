@@ -4,6 +4,7 @@
 
 # Claude'ning shaxsiy sozlamalari
 .claude/settings.local.json
+.claude/launch.json
 
 # Tizim fayllari
 Thumbs.db

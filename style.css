@@ -364,6 +364,77 @@ h3 { font-size: 19px; font-weight: 650; line-height: 1.3; }
   font-weight: 600;
 }
 
+/* Loyiha kartasidagi rasm o'rni */
+.project-img {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg-alt);
+  color: var(--muted);
+  font-size: 14px;
+  overflow: hidden;
+}
+.project-img img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Yutuqlarim ---------- */
+.achievement {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px;
+}
+.achievement-big {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.achievement p {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Savol-javob ---------- */
+.faq { display: grid; gap: 12px; max-width: 760px; }
+.faq details {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 0 22px;
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 0;
+  font-weight: 600;
+  font-size: 17px;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: "+";
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}
+.faq details[open] summary::after { content: "−"; }
+.faq summary:hover { color: var(--accent); }
+.faq details p {
+  padding-bottom: 18px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
 /* ---------- Tugmalar ---------- */
 .btn {
   display: inline-flex;
