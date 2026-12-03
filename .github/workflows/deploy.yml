@@ -1,0 +1,28 @@
+# main'ga push bo'lganda saytni serverga (bish.uz) chiqarish.
+# Kalit faqat bitta ishga ruxsat beradi: serverdagi deploy-mysite.sh ni ishga tushirish.
+name: Saytni yangilash
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # Actions bo'limidan qo'lda ishga tushirish
+
+permissions: {}        # repoga hech qanday ruxsat kerak emas
+
+concurrency: deploy    # bir vaqtda faqat bitta yangilash
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Serverga ulanib, saytni yangilash
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes deploy@77.216.186.181
