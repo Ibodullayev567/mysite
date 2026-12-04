@@ -36,7 +36,7 @@
 | Python | 3.12.3 | tizim bilan keladi |
 | Docker | 29.10.1 | o'rnatilgan, lekin **o'chirilgan** (konteyner yo'q) |
 | Caddy | — | o'rnatilmagan |
-| Node.js / npm | — | o'rnatilmagan |
+| Node.js / npm | 22.23.5 (LTS) | o'rnatilgan, hozir **ishlatilmaydi** (NodeSource apt reposi, quyida) |
 
 ## Domen va DNS
 
@@ -119,7 +119,28 @@ Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`.
 | Firewall | `ufw status numbered` |
 | Deploy ishlari (GitHub) | `gh run list --workflow deploy.yml` |
 
+## Node.js
+
+- Manba: NodeSource apt reposi — `/etc/apt/sources.list.d/nodesource.list` (`node_22.x`),
+  imzo kaliti `/etc/apt/keyrings/nodesource.gpg`.
+- `unattended-upgrades` faqat xavfsizlik yangilanishlarini oladi. Node'ni yangilash:
+  `apt update && apt install --only-upgrade nodejs`.
+- Hozir serverda Node bilan ishlaydigan xizmat yo'q.
+- Kerak bo'lmasa olib tashlash: `apt purge nodejs`, keyin yuqoridagi ikki faylni o'chirish.
+
+## Telegram bot (myagent) — Vercel'ga ko'chirilgan
+
+- 2026-12-04 da bot qisqa vaqt shu serverda ishladi (`/opt/myagent`, `myagent.service`,
+  nginx `location /tg/webhook`), so'ng **Vercel'ga ko'chirildi** va serverdan to'liq o'chirildi:
+  kod, `.env` (token `shred` bilan), systemd unit, nginx snippet va `myagent` foydalanuvchisi.
+- Hozir bot Vercel'da: loyiha `myagent`, kodi GitHub `Ibodullayev567/myagent` (private),
+  `main` ga push → Vercel avtomatik deploy qiladi.
+  Webhook: `https://myagent-gray-alpha.vercel.app/tg/webhook`.
+- `https://bish.uz/tg/webhook` endi 404 qaytaradi; nginx sozlamasi bot qo'shilishidan oldingi holatda.
+
 ## Zaxira nusxalar
 
 - 2026-12-04 dagi o'zgarishlardan oldingi sozlamalar: `/root/backup-2026-12-04/` (ufw, fail2ban, ssh, sudoers).
+- Bot (myagent) uchun nginx o'zgarishlaridan oldin/keyin: `/root/backup-2026-12-04-myagent/`
+  (`mysite.nginx` — asl holat, `mysite.nginx.with-tg` — webhook qo'shilgan holat). Sir yo'q.
 - Avtomatik zaxiralash (Contabo Auto Backup) **yoqilmagan**; tarifda 1 ta snapshot olish imkoniyati bor (hozircha olinmagan).
