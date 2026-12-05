@@ -1,6 +1,6 @@
 # SERVER.md — bish.uz serveri holati
 
-> Holat: **2026-12-04** dagi tekshiruv bo'yicha.
+> Holat: **2026-12-05** dagi tekshiruv bo'yicha.
 > Bu faylda faqat holat yozilgan. Parol, kalit, token va boshqa sirlar **yozilmaydi**.
 
 ## Umumiy
@@ -36,7 +36,7 @@
 | Python | 3.12.3 | tizim bilan keladi |
 | Docker | 29.10.1 | o'rnatilgan, lekin **o'chirilgan** (konteyner yo'q) |
 | Caddy | — | o'rnatilmagan |
-| Node.js / npm | 22.23.5 (LTS) | o'rnatilgan, hozir **ishlatilmaydi** (NodeSource apt reposi, quyida) |
+| Node.js / npm | 22.23.5 (LTS) | ishlayapti — Telegram bot (`myagent.service`), NodeSource apt reposi |
 
 ## Domen va DNS
 
@@ -59,8 +59,9 @@ Cloudflare sozlamalari: SSL/TLS rejimi **Full (strict)**, Universal SSL sertifik
 | ssh (OpenSSH) | 22/tcp | hammaga (faqat kalit bilan kiriladi) |
 | nginx | 80/tcp, 443/tcp | faqat Cloudflare IP'lariga (ufw) |
 | systemd-resolved | 53 | faqat server ichida (127.0.0.53) |
+| myagent (Telegram bot, Node) | 3000/tcp | faqat server ichida (127.0.0.1), tashqariga nginx `/tg/webhook` orqali |
 
-Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`.
+Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`, `myagent`.
 
 ## Firewall (ufw)
 
@@ -103,7 +104,8 @@ Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`.
   Sozlama: `/etc/ssh/sshd_config.d/00-xavfsizlik.conf`.
 - fail2ban: `sshd` qamoqxonasi, `aggressive` rejim; 10 daqiqada 5 xato → 1 soat blok (takrorlansa 1 haftagacha oshadi).
   Sozlama: `/etc/fail2ban/jail.local`.
-- Foydalanuvchilar: `root` (admin), `deploy` (faqat deploy skripti), `ubuntu` (kira olmaydi, sudo huquqi yo'q).
+- Foydalanuvchilar: `root` (admin), `deploy` (faqat deploy skriptlari), `myagent` (tizim foydalanuvchisi, kira olmaydi — botni ishga tushiradi), `ubuntu` (kira olmaydi, sudo huquqi yo'q).
+- sudoers: `deploy` faqat `/opt/deploy/install-myagent.sh` ni root sifatida ishga tushira oladi (`/etc/sudoers.d/myagent-deploy`).
 
 ## Loglarni qayerdan ko'rish
 
@@ -118,6 +120,9 @@ Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`.
 | Xizmat holati | `systemctl status nginx` (yoki `ssh`, `fail2ban`) |
 | Firewall | `ufw status numbered` |
 | Deploy ishlari (GitHub) | `gh run list --workflow deploy.yml` |
+| Bot logi | `journalctl -u myagent -f` |
+| Bot deploy tarixi | `tail /var/log/deploy-myagent.log` |
+| Webhook holati | `cd /opt/myagent && sudo -u myagent node bot.js webhook-info` |
 
 ## Node.js
 
@@ -125,22 +130,51 @@ Boshqa muhim xizmatlar: `fail2ban`, `unattended-upgrades`, `cron`, `rsyslog`.
   imzo kaliti `/etc/apt/keyrings/nodesource.gpg`.
 - `unattended-upgrades` faqat xavfsizlik yangilanishlarini oladi. Node'ni yangilash:
   `apt update && apt install --only-upgrade nodejs`.
-- Hozir serverda Node bilan ishlaydigan xizmat yo'q.
-- Kerak bo'lmasa olib tashlash: `apt purge nodejs`, keyin yuqoridagi ikki faylni o'chirish.
+- Node bilan ishlaydigan xizmat: `myagent.service` (Telegram bot). Node'ni olib tashlash botni to'xtatadi.
 
-## Telegram bot (myagent) — Vercel'ga ko'chirilgan
+## Telegram bot (myagent) — shu serverda
 
-- 2026-12-04 da bot qisqa vaqt shu serverda ishladi (`/opt/myagent`, `myagent.service`,
-  nginx `location /tg/webhook`), so'ng **Vercel'ga ko'chirildi** va serverdan to'liq o'chirildi:
-  kod, `.env` (token `shred` bilan), systemd unit, nginx snippet va `myagent` foydalanuvchisi.
-- Hozir bot Vercel'da: loyiha `myagent`, kodi GitHub `Ibodullayev567/myagent` (private),
-  `main` ga push → Vercel avtomatik deploy qiladi.
-  Webhook: `https://myagent-gray-alpha.vercel.app/tg/webhook`.
-- `https://bish.uz/tg/webhook` endi 404 qaytaradi; nginx sozlamasi bot qo'shilishidan oldingi holatda.
+- 2026-12-05 dan bot shu serverda ishlaydi (avval Vercel'da edi).
+- Bot: `@todoist2_bot`. Kod: GitHub `Ibodullayev567/myagent` (private).
+- Webhook: `https://bish.uz/tg/webhook` → Cloudflare → nginx (`location = /tg/webhook`, faqat POST) → `127.0.0.1:3000`.
+  Telegram har so'rovda maxfiy sarlavha yuboradi; secret'siz so'rov 401 bilan rad etiladi.
+
+| | |
+|---|---|
+| Ishchi papka | `/opt/myagent` (root:myagent, 750) |
+| Sirlar | `/opt/myagent/.env` (640 root:myagent) — faqat serverda, repoda yo'q, deploy unga tegmaydi |
+| systemd | `/etc/systemd/system/myagent.service` — `enabled`, `Restart=always`; server qayta yuklanganda o'zi ishga tushadi (2026-12-05 da reboot bilan tekshirilgan) |
+| Foydalanuvchi | `myagent` (tizim, shell yo'q); unit himoyasi: `ProtectSystem=strict`, `ProtectHome`, `NoNewPrivileges` |
+| Suhbat xotirasi | Upstash Redis (tashqi xizmat) |
+
+`.env` dagi o'zgaruvchilar (qiymatlari bu yerda yo'q): `TELEGRAM_BOT_TOKEN`, `ANTHROPIC_API_KEY`,
+`KV_REST_API_URL`, `KV_REST_API_TOKEN`, `OWNER_ID`, `WEBHOOK_URL`, `WEBHOOK_SECRET`, `HOST`, `PORT`.
+`.env` o'zgarsa: `systemctl restart myagent`. `WEBHOOK_SECRET` o'zgarsa, keyin `set-webhook` ham kerak.
+
+### Bot avtodeployi
+
+1. `myagent` reposida `main` ga push → `.github/workflows/deploy.yml` ("Botni yangilash").
+2. Actions `deploy@77.216.186.181` ga SSH bilan ulanadi; bu kalit faqat `/opt/deploy/deploy-myagent.sh` ni ishga tushira oladi.
+3. Skript (`deploy` sifatida): `/opt/deploy/myagent` da `git fetch` (GitHub'dan faqat o'qish huquqli deploy key:
+   `/home/deploy/.ssh/github_myagent`) → `npm ci --omit=dev --ignore-scripts` → `sudo /opt/deploy/install-myagent.sh`.
+4. `install-myagent.sh` (root): `/opt/myagent` ga rsync (`.env`, `.git` chiqarib tashlanadi) → `systemctl restart myagent` → ishlayotganini tekshiradi.
+
+- GitHub Secrets (`myagent` reposi): `DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`. GitHub deploy key: "bish.uz server (read-only)".
+- Muhim: serverdagi `/opt/deploy/*.sh` repodan avtomatik yangilanmaydi (root egasi, xavfsizlik uchun).
+  Repodagi `deploy/` papkasidagi nusxa o'zgarsa, serverga qo'lda ko'chiriladi.
+- Qo'lda: `sudo -u deploy /opt/deploy/deploy-myagent.sh --force` yoki GitHub → Actions → "Botni yangilash" → Run workflow.
+- O'rtacha vaqt: push'dan yangilangan botgacha ~30 soniya.
+
+### Vercel (zaxira)
+
+- Vercel loyihasi `myagent` o'chirilmagan va push'da hali ham deploy bo'ladi, lekin webhook unga qaramaydi.
+- Serverdan Vercel'ga qaytish: webhook'ni `https://myagent-gray-alpha.vercel.app/tg/webhook` ga o'rnatish
+  (Vercel'dagi `WEBHOOK_SECRET` boshqa — u bilan birga o'rnatish kerak).
 
 ## Zaxira nusxalar
 
 - 2026-12-04 dagi o'zgarishlardan oldingi sozlamalar: `/root/backup-2026-12-04/` (ufw, fail2ban, ssh, sudoers).
 - Bot (myagent) uchun nginx o'zgarishlaridan oldin/keyin: `/root/backup-2026-12-04-myagent/`
   (`mysite.nginx` — asl holat, `mysite.nginx.with-tg` — webhook qo'shilgan holat). Sir yo'q.
+- Bot webhook'i qo'shilishidan oldin/keyin (2026-12-05): `/root/backup-2026-12-05-myagent/` (`mysite.nginx`, `mysite.nginx.with-tg`). Sir yo'q.
 - Avtomatik zaxiralash (Contabo Auto Backup) **yoqilmagan**; tarifda 1 ta snapshot olish imkoniyati bor (hozircha olinmagan).
